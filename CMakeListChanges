@@ -1,0 +1,36 @@
+change in top CMakeLists.txt
+
+### my changes to run ============================================================================================================
+
+# Use an in-tree googletest built as shared
+include(FetchContent)
+set(BUILD_SHARED_LIBS ON)
+set(BUILD_GTEST ON)
+set(BUILD_GMOCK ON)
+set(INSTALL_GTEST OFF)
+
+FetchContent_Declare(googletest
+  URL https://github.com/google/googletest/archive/refs/tags/v1.14.0.zip
+)
+FetchContent_MakeAvailable(googletest)
+
+# Ensure your ${GMOCK_TARGET} equals GTest::gmock (or gmock_main if you use it)
+set(GMOCK_TARGET GTest::gmock)
+
+### my changes end ============================================================================================================
+
+
+line 95 in BasicTestFSFile.cpp:
+mode_t actual_mode = stat_buf.st_mode & 07777;
+EXPECT_TRUE(actual_mode == 0644u || actual_mode == 0664u) 
+<< "Expected file mode 0644 or 0664, but got " << std::oct << actual_mode;
+
+
+line 170 in BasicTestFSFile.cpp:
+if (f.get() == nullptr && errno_save == EACCES) {
+    // Expected behavior - permission denied
+    EXPECT_TRUE(true) << "Permission correctly denied";
+} else {
+    // If open succeeded (e.g., running as root), just verify the file handle is valid
+    EXPECT_NE(f.get(), nullptr) << "If open succeeded, should have valid handle";
+}

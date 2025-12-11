@@ -1,0 +1,2424 @@
+Stuck on BasicTestBTreeSearch3.TestBTreeFullScanVarlen (Different Key Sizes)
+Updated 1 day ago by Suman Saurav
+Hi,
+
+I’ve been trying to get all my B+Tree test cases to pass, and I’m currently stuck on this one:
+
+Test 102 - BasicTestBTreeSearch3.TestBTreeFullScanVarlen
+The previous ones — BasicTestBTreeSearch1 and BasicTestBTreeSearch2 — pass successfully.
+
+However, in BasicTestBTreeSearch3, I noticed something odd when iterating through the BTree nodes.
+
+When I move to the next iterator object, the BTreeLeafRecordHeaderData is exactly the same, yet the key size (and thus the expected vs actual keys) differ.
+
+That seems strange because the prefix and record metadata match perfectly.
+
+102: [DEBUG] Successfully retrieved record at slot 1, recid=(100, 28673), length=352
+102: key : 0xf3127000AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+102: keys[0]: 0xf3127000AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+102: recid : (100, 28673)
+102: expected_recid: (100, 28673)
+
+102: [DEBUG] Successfully retrieved record at slot 2, recid=(100, 28674), length=344
+102: key : 0xf3127001AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+102: keys[1]: 0xf3127001AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+102: recid : (100, 28674)
+102: expected_recid: (100, 28674)
+
+
+
+run code snippet
+Visit Manage Class to disable runnable code snippets×
+Given in test case: and my seed is  :  2066481152
+
+// this random number generator should use the same seed as we generated
+// the data
+
+std::mt19937 gen(seed);
+std::uniform_int_distribution<size_t> dis(190, 380);
+std::vector<std::pair<std::string, RecordId>> keys;
+for (int64_t i = 1; i <= 4000; ++i) {
+size_t len = dis(gen);
+printf("length i: %d\n",len);   [added line to check the random len generator]
+RecordId recid{100, (SlotId)(get_ikey(i) + 1)};
+keys.push_back({cast_as_string(get_skey(i, len)), recid});
+}
+run code snippet
+Visit Manage Class to disable runnable code snippets×
+My 1-100 key length generated. [I want to confirm the sequence, is it same for others also?]
+
+
+102: length i: 254
+102: length i: 198
+102: length i: 276
+102: length i: 351
+102: length i: 352
+102: length i: 377
+102: length i: 295
+102: length i: 229
+102: length i: 357
+102: length i: 212
+102: length i: 340
+102: length i: 299
+102: length i: 347
+102: length i: 206
+102: length i: 328
+102: length i: 265
+102: length i: 265
+102: length i: 223
+102: length i: 286
+102: length i: 193
+102: length i: 288
+102: length i: 210
+102: length i: 283
+102: length i: 269
+102: length i: 284
+102: length i: 309
+102: length i: 264
+102: length i: 193
+102: length i: 324
+102: length i: 344
+102: length i: 206
+102: length i: 236
+102: length i: 248
+102: length i: 292
+102: length i: 291
+102: length i: 255
+102: length i: 230
+102: length i: 191
+102: length i: 339
+102: length i: 343
+102: length i: 333
+102: length i: 340
+102: length i: 325
+102: length i: 340
+102: length i: 320
+102: length i: 353
+102: length i: 266
+102: length i: 212
+102: length i: 342
+102: length i: 224
+102: length i: 271
+102: length i: 241
+102: length i: 279
+102: length i: 216
+102: length i: 261
+102: length i: 217
+102: length i: 295
+102: length i: 317
+102: length i: 288
+102: length i: 250
+102: length i: 316
+102: length i: 281
+102: length i: 334
+102: length i: 280
+102: length i: 264
+102: length i: 377
+102: length i: 236
+102: length i: 266
+102: length i: 216
+102: length i: 239
+102: length i: 207
+102: length i: 313
+102: length i: 276
+102: length i: 346
+102: length i: 305
+102: length i: 245
+102: length i: 282
+102: length i: 279
+102: length i: 249
+102: length i: 356
+102: length i: 218
+102: length i: 325
+102: length i: 311
+102: length i: 313
+102: length i: 263
+102: length i: 331
+102: length i: 362
+102: length i: 251
+102: length i: 306
+102: length i: 278
+102: length i: 208
+102: length i: 241
+102: length i: 301
+102: length i: 364
+102: length i: 368
+102: length i: 320
+102: length i: 306
+102: length i: 193
+102: length i: 234
+102: length i: 206
+
+
+
+
+
+UBIT name = <busername>
+Your group ID is 5
+NGROUPMEMBERS=2
+GITLINK = git@github.com:<username>/TacoDB.git
+Github username = <username>
+Repository name = TacoDB
+BRANCH = 3a6ce3b0cd25ab5190a872683c5771d29a48e0ed
+Creating the submission...
+failed to create symlink: File exists
+View complete logs at https://tinyurl.com/3amhybuy/5_38d2c585ef72509f/lab4_2025-11-13T00-15-12.276910461.log
+Submission at 2025-11-13T00:15:12-05:00 is created
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: is subject to change. To configure the initial branch name to use in all
+hint: of your new repositories, which will suppress this warning, call:
+hint: 
+hint: 	git config --global init.defaultBranch <name>
+hint: 
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint: 
+hint: 	git branch -m <name>
+Initialized empty Git repository in /home/test/repo/.git/
+Warning: Permanently added 'github.com' (ED25519) to the list of known hosts.
+Commit ID = 3a6ce3b0cd25ab5190a872683c5771d29a48e0ed
+Checking out the repository...
+From github.com:<username>/TacoDB
+ * branch            3a6ce3b0cd25ab5190a872683c5771d29a48e0ed -> FETCH_HEAD
+Note: switching to '3a6ce3b0cd25ab5190a872683c5771d29a48e0ed'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 3a6ce3b pass 1
+commit 3a6ce3b0cd25ab5190a872683c5771d29a48e0ed
+Author: <name> Kumar <<busername>@buffalo.edu>
+Date:   Thu Nov 13 00:13:51 2025 -0500
+
+    pass 1
+Checking repository settings...
+GET https://api.github.com/repos/<username>/TacoDB
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  5845  100  5845    0     0  24520      0 --:--:-- --:--:-- --:--:-- 24558
+x-ratelimit-remaining: 4995
+x-ratelimit-reset: 1763013332
+GET https://api.github.com/repos/<username>/TacoDB/collaborators
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  3665  100  3665    0     0  18149      0 --:--:-- --:--:-- --:--:-- 18143
+x-ratelimit-remaining: 4995
+x-ratelimit-reset: 1763013333
+Running tester...
+Creating the working directory tmp
+Copying the solution code
+Replacing a few source files with the submitted implementation...
+Copying include/execution/AggregationState.h
+Copying include/execution/IndexScanState.h
+Copying include/execution/LimitState.h
+Copying include/execution/PlanExecState.h
+Copying include/execution/ProjectionState.h
+Copying include/execution/SelectionState.h
+Copying include/execution/SortState.h
+Copying include/execution/TableDeleteState.h
+Copying include/execution/TableInsertState.h
+Copying include/execution/TableScanState.h
+Copying include/execution/TempTableState.h
+Copying include/expr/BinaryOperator.h
+Copying include/expr/Variable.h
+Copying include/extsort/ExternalSort.h
+Copying include/index/btree/BTree.h
+Copying include/plan/Aggregation.h
+Copying include/plan/IndexScan.h
+Copying include/plan/Limit.h
+Copying include/plan/PlanNode.h
+Copying include/plan/Projection.h
+Copying include/plan/Selection.h
+Copying include/plan/Sort.h
+Copying include/plan/TableDelete.h
+Copying include/plan/TableInsert.h
+Copying include/plan/TableScan.h
+Copying include/plan/TempTable.h
+Copying include/storage/FSFile.h
+Copying include/storage/Table.h
+Copying include/storage/VarlenDataPage.h
+Copying src/catalog/Schema.cpp
+Copying src/execution/AggregationState.cpp
+Copying src/execution/IndexScanState.cpp
+Copying src/execution/LimitState.cpp
+Copying src/execution/ProjectionState.cpp
+Copying src/execution/SelectionState.cpp
+Copying src/execution/SortState.cpp
+Copying src/execution/TableDeleteState.cpp
+Copying src/execution/TableInsertState.cpp
+Copying src/execution/TableScanState.cpp
+Copying src/execution/TempTableState.cpp
+Copying src/expr/BinaryOperator.cpp
+Copying src/expr/Variable.cpp
+Copying src/extsort/ExternalSort.cpp
+Copying src/index/btree/BTree.cpp
+Copying src/index/btree/BTreeBulkLoad.cpp
+Copying src/index/btree/BTreeIterator.cpp
+Copying src/plan/Aggregation.cpp
+Copying src/plan/CMakeLists.txt
+Copying src/plan/IndexScan.cpp
+Copying src/plan/Limit.cpp
+Copying src/plan/Projection.cpp
+Copying src/plan/Selection.cpp
+Copying src/plan/Sort.cpp
+Copying src/plan/TableDelete.cpp
+Copying src/plan/TableInsert.cpp
+Copying src/plan/TableScan.cpp
+Copying src/plan/TempTable.cpp
+Copying src/storage/FSFile.cpp
+Copying src/storage/Table.cpp
+Copying src/storage/VarlenDataPage.cpp
+Changing current directory to the working directory tmp
+Running prebuild command
+extracting B-tree test and TPC-H data
+finished extracting TPC-H data
+Compiling code...
+-- Found PkgConfig: /usr/bin/pkg-config (found version "0.29.2") 
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test NO_LIBATOMIC_NEEDED
+-- Performing Test NO_LIBATOMIC_NEEDED - Success
+-- Performing Test ATOMIC_OK
+-- Performing Test ATOMIC_OK - Success
+-- Performing Test HAVE_FALLOCATE
+-- Performing Test HAVE_FALLOCATE - Success
+-- Looking for strncasecmp
+-- Looking for strncasecmp - found
+-- Checking for module 'jemalloc'
+--   Found jemalloc, version 5.2.1_0
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found Python3: /usr/bin/python3.10 (found version "3.10.12") found components: Interpreter 
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/test/tmp/build
+[  1%] Generating ../../../generated_source/catalog/systables/FunctionMapping.py.inc, ../../../generated_source/catalog/systables/Function.dat, ../../../generated_source/catalog/systables/FunctionArgs.dat, ../../../generated_source/catalog/systables/Operator.dat, ../../../generated_source/catalog/systables/Cast.dat, ../../../generated_source/catalog/systables/builtin_func_table.h, ../../../generated_source/catalog/systables/builtin_func_table.cpp
+create FunctionMapping.py.inc
+create Function.dat, FunctionArgs.dat and Operators.dat
+create builtin_func_table.h
+create builtin_func_table.cpp
+[  1%] Built target FunctionData
+[  3%] Generating ../../../generated_source/catalog/systables/Column.h, ../../../generated_source/catalog/systables/Column.cpp
+[  3%] Generating ../../../generated_source/catalog/systables/Table.dat, ../../../generated_source/catalog/systables/Column.dat, ../../../generated_source/catalog/systables/Index.dat, ../../../generated_source/catalog/systables/IndexColumn.dat, ../../../generated_source/catalog/systables/Aggregation.dat, ../../../generated_source/catalog/systables/init.dat, ../../../generated_source/catalog/systables/initoids.h, ../../../generated_source/catalog/systables/CatCacheBase_gen.cpp
+[  3%] Generating ../../../generated_source/catalog/systables/Function.h, ../../../generated_source/catalog/systables/Function.cpp
+[  3%] Generating ../../../generated_source/catalog/systables/Operator.h, ../../../generated_source/catalog/systables/Operator.cpp
+[  3%] Generating ../../../generated_source/catalog/systables/Type.h, ../../../generated_source/catalog/systables/Type.cpp
+[  5%] Generating ../../../generated_source/catalog/systables/Aggregation.h, ../../../generated_source/catalog/systables/Aggregation.cpp
+[  5%] Generating ../../../generated_source/catalog/systables/Table.h, ../../../generated_source/catalog/systables/Table.cpp
+[  5%] Generating ../../../generated_source/catalog/systables/FunctionArgs.h, ../../../generated_source/catalog/systables/FunctionArgs.cpp
+generating Table.dat
+[  5%] Built target SysTable_Aggregation
+[  5%] Built target SysTable_Function
+[  5%] Built target SysTable_Operator
+[  5%] Built target SysTable_Column
+[  5%] Built target SysTable_FunctionArgs
+[  5%] Built target SysTable_Table
+[  5%] Built target SysTable_Type
+[  8%] Generating ../../../generated_source/catalog/systables/IndexColumn.h, ../../../generated_source/catalog/systables/IndexColumn.cpp
+[  8%] Generating ../../../generated_source/catalog/systables/Cast.h, ../../../generated_source/catalog/systables/Cast.cpp
+[  8%] Generating ../../../generated_source/catalog/systables/Index.h, ../../../generated_source/catalog/systables/Index.cpp
+[  8%] Built target SysTable_IndexColumn
+[  8%] Built target SysTable_Index
+[  8%] Built target SysTable_Cast
+generating CatCacheBase_gen.cpp
+generating Column.dat
+[  8%] Built target AllSysTables
+generating Index.dat and IndexColumn.dat
+generating Aggregation.dat
+generating init.dat and initoids.h
+Checking whether the oids are unique in init.dat
+[  8%] Built target init_data
+[  9%] Generating ../../../generated_source/catalog/systables/bootstrap_data.h, ../../../generated_source/catalog/systables/bootstrap_data.cpp
+[  9%] Built target bootstrap_data
+[  9%] Built target AllGeneratedSource
+[ 11%] Building CXX object src/base/CMakeFiles/base_test.dir/logging.cpp.o
+[ 12%] Building CXX object src/dbmain/CMakeFiles/dbmain_test.dir/Database.cpp.o
+[ 12%] Building CXX object src/storage/CMakeFiles/storage_test.dir/FSFile.cpp.o
+[ 13%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/builtin_func_table.cpp.o
+[ 14%] Building CXX object src/extsort/CMakeFiles/extsort_test.dir/ExternalSort.cpp.o
+[ 15%] Building CXX object src/plan/CMakeFiles/plan_test.dir/TableScan.cpp.o
+[ 16%] Building CXX object src/execution/CMakeFiles/execution_test.dir/TableScanState.cpp.o
+[ 17%] Building CXX object src/expr/CMakeFiles/expr_test.dir/optypes.cpp.o
+[ 17%] Built target base_test
+[ 17%] Building CXX object src/utils/CMakeFiles/utils_test.dir/fsutils.cpp.o
+[ 17%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Column.cpp.o
+[ 18%] Building CXX object src/storage/CMakeFiles/storage_test.dir/FSFile_private.cpp.o
+[ 19%] Building CXX object src/plan/CMakeFiles/plan_test.dir/Selection.cpp.o
+[ 19%] Building CXX object src/expr/CMakeFiles/expr_test.dir/AndOperator.cpp.o
+[ 20%] Building CXX object src/execution/CMakeFiles/execution_test.dir/SelectionState.cpp.o
+[ 21%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Function.cpp.o
+[ 22%] Building CXX object src/utils/CMakeFiles/utils_test.dir/misc.cpp.o
+[ 22%] Built target extsort_test
+[ 23%] Building CXX object src/utils/tree/CMakeFiles/utils_tree_test.dir/NodeTag.cpp.o
+[ 23%] Building CXX object src/storage/CMakeFiles/storage_test.dir/FileManager.cpp.o
+[ 23%] Built target dbmain_test
+[ 23%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/int1.cpp.o
+[ 24%] Building CXX object src/plan/CMakeFiles/plan_test.dir/Projection.cpp.o
+[ 24%] Building CXX object src/execution/CMakeFiles/execution_test.dir/ProjectionState.cpp.o
+[ 25%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Table.cpp.o
+[ 26%] Building CXX object src/utils/tree/CMakeFiles/utils_tree_test.dir/TreeNode.cpp.o
+[ 27%] Building CXX object src/utils/CMakeFiles/utils_test.dir/zerobuf.cpp.o
+[ 28%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/int2.cpp.o
+[ 29%] Building CXX object src/expr/CMakeFiles/expr_test.dir/BinaryOperator.cpp.o
+[ 29%] Built target utils_tree_test
+[ 30%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Type.cpp.o
+[ 31%] Building CXX object src/index/CMakeFiles/index_test.dir/idxtyps.cpp.o
+[ 32%] Building CXX object src/utils/CMakeFiles/utils_test.dir/pgmkdirp.cpp.o
+[ 32%] Building CXX object src/plan/CMakeFiles/plan_test.dir/TempTable.cpp.o
+[ 33%] Building CXX object src/execution/CMakeFiles/execution_test.dir/TempTableState.cpp.o
+[ 34%] Building CXX object src/storage/CMakeFiles/storage_test.dir/FileManager_wrappable.cpp.o
+[ 35%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/int4.cpp.o
+[ 36%] Building CXX object src/index/CMakeFiles/index_test.dir/Index.cpp.o
+[ 36%] Building CXX object src/utils/CMakeFiles/utils_test.dir/builtin_funcs.cpp.o
+[ 36%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/FunctionArgs.cpp.o
+[ 37%] Building CXX object src/plan/CMakeFiles/plan_test.dir/IndexScan.cpp.o
+[ 38%] Building CXX object src/execution/CMakeFiles/execution_test.dir/IndexScanState.cpp.o
+[ 39%] Building CXX object src/expr/CMakeFiles/expr_test.dir/Cast.cpp.o
+[ 39%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/int8.cpp.o
+[ 40%] Building CXX object src/storage/CMakeFiles/storage_test.dir/BufferManager.cpp.o
+[ 41%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Operator.cpp.o
+[ 42%] Building CXX object src/utils/CMakeFiles/utils_test.dir/pg_datetime.cpp.o
+[ 43%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/uint1.cpp.o
+[ 43%] Building CXX object src/index/CMakeFiles/index_test.dir/tuple_compare.cpp.o
+[ 44%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Index.cpp.o
+[ 45%] Building CXX object src/plan/CMakeFiles/plan_test.dir/Aggregation.cpp.o
+[ 45%] Building CXX object src/execution/CMakeFiles/execution_test.dir/AggregationState.cpp.o
+[ 45%] Building CXX object src/expr/CMakeFiles/expr_test.dir/Literal.cpp.o
+[ 46%] Building CXX object src/utils/CMakeFiles/utils_test.dir/Walker.cpp.o
+[ 47%] Building CXX object src/storage/CMakeFiles/storage_test.dir/BufferManager_private.cpp.o
+[ 48%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/uint2.cpp.o
+[ 49%] Building CXX object src/index/CMakeFiles/index_test.dir/TableBulkLoadIterator.cpp.o
+[ 49%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/IndexColumn.cpp.o
+[ 49%] Building CXX object src/utils/CMakeFiles/utils_test.dir/TruncatedZipfian.cpp.o
+[ 50%] Building CXX object src/execution/CMakeFiles/execution_test.dir/SortState.cpp.o
+[ 51%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/uint4.cpp.o
+[ 51%] Building CXX object src/storage/CMakeFiles/storage_test.dir/VarlenDataPage.cpp.o
+[ 52%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Cast.cpp.o
+[ 53%] Building CXX object src/expr/CMakeFiles/expr_test.dir/OrOperator.cpp.o
+[ 54%] Building CXX object src/plan/CMakeFiles/plan_test.dir/Sort.cpp.o
+[ 54%] Built target index_test
+[ 55%] Building CXX object src/index/volatiletree/CMakeFiles/index_volatiletree_test.dir/VolatileTree.cpp.o
+[ 56%] Building CXX object src/utils/CMakeFiles/utils_test.dir/CSVReader.cpp.o
+[ 56%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/uint8.cpp.o
+[ 57%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/Aggregation.cpp.o
+[ 58%] Building CXX object src/execution/CMakeFiles/execution_test.dir/LimitState.cpp.o
+[ 59%] Building CXX object src/storage/CMakeFiles/storage_test.dir/Table.cpp.o
+[ 60%] Building CXX object src/expr/CMakeFiles/expr_test.dir/UnaryOperator.cpp.o
+[ 61%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/bool.cpp.o
+[ 62%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/CatCacheBase_gen.cpp.o
+[ 62%] Building CXX object src/plan/CMakeFiles/plan_test.dir/Limit.cpp.o
+[ 62%] Built target execution_test
+[ 63%] Building CXX object src/index/btree/CMakeFiles/index_btree_test.dir/BTree.cpp.o
+[ 63%] Built target utils_test
+[ 63%] Building CXX object src/index/btree/CMakeFiles/index_btree_test.dir/BTreeBulkLoad.cpp.o
+[ 64%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/oid.cpp.o
+[ 64%] Built target index_volatiletree_test
+[ 65%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/BootstrapCatCache.cpp.o
+[ 65%] Built target plan_test
+[ 66%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/InitDataFileReader.cpp.o
+[ 66%] Built target storage_test
+[ 66%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/Schema.cpp.o
+[ 66%] Building CXX object src/catalog/systables/CMakeFiles/catalog_systables_test.dir/__/__/__/generated_source/catalog/systables/bootstrap_data.cpp.o
+[ 67%] Building CXX object src/expr/CMakeFiles/expr_test.dir/Variable.cpp.o
+[ 67%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/varchar.cpp.o
+[ 68%] Building CXX object src/index/btree/CMakeFiles/index_btree_test.dir/BTreeIterator.cpp.o
+[ 68%] Building CXX object src/expr/CMakeFiles/expr_test.dir/FuncCallOperator.cpp.o
+[ 69%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/char.cpp.o
+[ 70%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/TableDesc.cpp.o
+[ 71%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/float.cpp.o
+[ 80%] Built target catalog_systables_test
+[ 81%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/VolatileCatCache.cpp.o
+[ 81%] Built target index_btree_test
+[ 82%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/PersistentCatCache.cpp.o
+[ 82%] Building CXX object src/catalog/CMakeFiles/catalog_test.dir/IndexDesc.cpp.o
+[ 83%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/double.cpp.o
+[ 83%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/aggregation.cpp.o
+[ 84%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/numeric_casts.cpp.o
+[ 85%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/date.cpp.o
+[ 85%] Built target expr_test
+[ 86%] Building CXX object src/utils/typsupp/CMakeFiles/utils_typsupp_test.dir/decimal.cpp.o
+[ 86%] Built target utils_typsupp_test
+[ 86%] Built target catalog_test
+[ 87%] Linking CXX shared library libtdb_test.so
+[ 88%] Linking CXX static library libtdb_test_static.a
+[ 88%] Built target tdb_test_static
+[ 88%] Building CXX object tests/base/CMakeFiles/tdb_test_base_static.dir/TDBDBTest.cpp.o
+[ 90%] Building CXX object tests/base/CMakeFiles/tdb_test_base_static.dir/tdb_test_main.cpp.o
+[ 90%] Building CXX object tests/base/CMakeFiles/tdb_test_base_static.dir/TDBEnv.cpp.o
+[ 91%] Building CXX object tests/base/CMakeFiles/tdb_test_base_static.dir/TDBNonDBTest.cpp.o
+[ 91%] Built target tdb_test
+[ 91%] Building CXX object tests/base/CMakeFiles/tdb_test_base.dir/TDBEnv.cpp.o
+[ 93%] Building CXX object tests/base/CMakeFiles/tdb_test_base.dir/tdb_test_main.cpp.o
+[ 93%] Building CXX object tests/base/CMakeFiles/tdb_test_base.dir/TDBDBTest.cpp.o
+[ 94%] Building CXX object tests/base/CMakeFiles/tdb_test_base.dir/TDBNonDBTest.cpp.o
+[ 94%] Built target tdb_test_base_static
+[ 94%] Linking CXX shared library libtdb_test_base.so
+[ 94%] Built target tdb_test_base
+[ 96%] Building CXX object tests/execution/CMakeFiles/tpch_testlib.dir/TPCHTest.cpp.o
+[ 96%] Building CXX object tests/index/btree/CMakeFiles/BasicTestBTreeSearch.dir/BasicTestBTreeSearch.cpp.o
+[ 97%] Building CXX object tests/index/btree/CMakeFiles/BasicTestBTreeBulkLoad.dir/BasicTestBTreeBulkLoad.cpp.o
+[ 97%] Building CXX object tests/execution/CMakeFiles/BasicTestIndexScan.dir/BasicTestIndexScan.cpp.o
+[ 98%] Linking CXX executable BasicTestIndexScan
+[ 98%] Built target BasicTestIndexScan
+[ 98%] Linking CXX executable BasicTestBTreeSearch
+[ 98%] Built target BasicTestBTreeSearch
+[ 98%] Built target tpch_testlib
+[ 98%] Building CXX object tests/execution/CMakeFiles/SystemTestTPCHQ1.dir/SystemTestTPCHQ1.cpp.o
+[ 99%] Linking CXX executable BasicTestBTreeBulkLoad
+[ 99%] Built target BasicTestBTreeBulkLoad
+[100%] Linking CXX executable SystemTestTPCHQ1
+[100%] Built target SystemTestTPCHQ1
+Preparing environment for running tests...
+Running tests...
+Running tests for test suite BTreeBulkLoad
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 8
+    Start 8: BasicTestBTreeBulkLoad.TestBulkLoadEmpty
+
+8: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestBulkLoadEmpty"
+8: Test timeout computed to be: 1
+8: Note: Google Test filter = BasicTestBTreeBulkLoad.TestBulkLoadEmpty
+8: [==========] Running 1 test from 1 test suite.
+8: [----------] Global test environment set-up.
+8: [----------] 1 test from BasicTestBTreeBulkLoad
+8: [ RUN      ] BasicTestBTreeBulkLoad.TestBulkLoadEmpty
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+8: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+8: [  FAILED  ] BasicTestBTreeBulkLoad.TestBulkLoadEmpty (65 ms)
+8: [----------] 1 test from BasicTestBTreeBulkLoad (65 ms total)
+8: 
+8: [----------] Global test environment tear-down
+8: [==========] 1 test from 1 test suite ran. (65 ms total)
+8: [  PASSED  ] 0 tests.
+8: [  FAILED  ] 1 test, listed below:
+8: [  FAILED  ] BasicTestBTreeBulkLoad.TestBulkLoadEmpty
+8: 
+8:  1 FAILED TEST
+1/1 Test #8: BasicTestBTreeBulkLoad.TestBulkLoadEmpty ...***Failed    0.07 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.07 sec
+
+The following tests FAILED:
+	  8 - BasicTestBTreeBulkLoad.TestBulkLoadEmpty (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[0] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/1_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/1_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 3773 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 3773 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/1_1, where GetParam() = (1, 1) (69 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1 (69 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (69 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/1_1, where GetParam() = (1, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[1] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/9_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/9_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 7337 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 7337 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/9_1, where GetParam() = (9, 1) (105 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1 (105 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (105 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/9_1, where GetParam() = (9, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.11 s
+Score for test BTreeBulkLoad[2] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/141_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/141_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 6458 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 6458 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/141_1, where GetParam() = (141, 1) (68 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1 (68 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (68 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/141_1, where GetParam() = (141, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[3] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/142_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/142_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 5184 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 5184 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/142_1, where GetParam() = (142, 1) (62 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam1 (62 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (62 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam1.TestLoadOneLevelInt8/142_1, where GetParam() = (142, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[4] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/1_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/1_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 3625 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 3625 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/1_1, where GetParam() = (1, 1) (70 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2 (70 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (70 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/1_1, where GetParam() = (1, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[5] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/3_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/3_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 5089 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 5089 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/3_1, where GetParam() = (3, 1) (95 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2 (95 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (95 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/3_1, where GetParam() = (3, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.10 s
+Score for test BTreeBulkLoad[6] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/6_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/6_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 3718 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 3718 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/6_1, where GetParam() = (6, 1) (89 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2 (89 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (89 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/6_1, where GetParam() = (6, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.09 s
+Score for test BTreeBulkLoad[7] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/7_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/7_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 51673 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 51673 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/7_1, where GetParam() = (7, 1) (960 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam2 (960 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (960 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam2.TestLoadOneLevelVarchar/7_1, where GetParam() = (7, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.96 s
+Score for test BTreeBulkLoad[8] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/183_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/183_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 9744 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 9744 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:973: Failure
+Expected equality of these values:
+  stats.height
+    Which is: 1
+  2
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:974: Failure
+Expected equality of these values:
+  stats.npages
+    Which is: 1
+  3
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:975: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.3115234375
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/183_1, where GetParam() = (183, 1) (86 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3 (86 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (86 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/183_1, where GetParam() = (183, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.09 s
+Score for test BTreeBulkLoad[9] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/202_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/202_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 5736 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 5736 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:975: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.34244791666666669
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/202_1, where GetParam() = (202, 1) (77 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/202_1, where GetParam() = (202, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test BTreeBulkLoad[10] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/283_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/283_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 7208 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 7208 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:975: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.47428385416666669
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/283_1, where GetParam() = (283, 1) (70 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3 (70 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (70 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/283_1, where GetParam() = (283, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[11] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/320_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/320_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 4764 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 4764 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:975: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.53450520833333337
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/320_1, where GetParam() = (320, 1) (76 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam3 (76 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (76 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam3.TestOneLeafSplitInt8/320_1, where GetParam() = (320, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test BTreeBulkLoad[12] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/10_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/10_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 6123 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 6123 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1015: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.36653645833333331
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/10_1, where GetParam() = (10, 1) (77 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/10_1, where GetParam() = (10, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test BTreeBulkLoad[13] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/11_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/11_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 6162 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 6162 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1015: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.39876302083333331
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/11_1, where GetParam() = (11, 1) (69 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4 (69 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (70 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/11_1, where GetParam() = (11, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[14] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/14_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/14_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 4856 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 4856 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1015: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.49544270833333331
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/14_1, where GetParam() = (14, 1) (67 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4 (67 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (67 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/14_1, where GetParam() = (14, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[15] is 0
+Configured timeout = 1s
+Configured memlimit = 16000
+Note: Google Test filter = All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/16_1
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4
+[ RUN      ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/16_1
+[INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 4114 us (limit 1000 us)
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+Expected: (t) <= (timelimit_us), actual: 4114 vs 1000
+time limit exceeded
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+/home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1015: Failure
+Expected equality of these values:
+  stats.avg_lf
+    Which is: 1.000244140625
+  expected_lf
+    Which is: 0.55989583333333337
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/16_1, where GetParam() = (16, 1) (68 ms)
+[----------] 1 test from All/BasicTestBTreeBulkLoadWithParam4 (68 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (69 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/BasicTestBTreeBulkLoadWithParam4.TestOneLeafLevelVarchar/16_1, where GetParam() = (16, 1)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test BTreeBulkLoad[16] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 13
+    Start 13: BasicTestBTreeBulkLoad.TestInternalSplitInt8
+
+13: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestInternalSplitInt8"
+13: Test timeout computed to be: 1
+13: Note: Google Test filter = BasicTestBTreeBulkLoad.TestInternalSplitInt8
+13: [==========] Running 1 test from 1 test suite.
+13: [----------] Global test environment set-up.
+13: [----------] 1 test from BasicTestBTreeBulkLoad
+13: [ RUN      ] BasicTestBTreeBulkLoad.TestInternalSplitInt8
+13: [INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 156136 us (limit 100000 us)
+13: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+13: Expected: (t) <= (timelimit_us), actual: 156136 vs 100000
+13: time limit exceeded
+13: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+13: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+13: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:291: Failure
+13: Expected: (n_lf_violation) <= (max_allowed_lf_violation), actual: 127 vs 5
+13: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1047: Failure
+13: Expected equality of these values:
+13:   stats.height
+13:     Which is: 2
+13:   3
+13: [  FAILED  ] BasicTestBTreeBulkLoad.TestInternalSplitInt8 (265 ms)
+13: [----------] 1 test from BasicTestBTreeBulkLoad (265 ms total)
+13: 
+13: [----------] Global test environment tear-down
+13: [==========] 1 test from 1 test suite ran. (265 ms total)
+13: [  PASSED  ] 0 tests.
+13: [  FAILED  ] 1 test, listed below:
+13: [  FAILED  ] BasicTestBTreeBulkLoad.TestInternalSplitInt8
+13: 
+13:  1 FAILED TEST
+1/1 Test #13: BasicTestBTreeBulkLoad.TestInternalSplitInt8 ...***Failed    0.27 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.27 sec
+
+The following tests FAILED:
+	 13 - BasicTestBTreeBulkLoad.TestInternalSplitInt8 (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[17] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 14
+    Start 14: BasicTestBTreeBulkLoad.TestNoInternalSplitInt8
+
+14: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestNoInternalSplitInt8"
+14: Test timeout computed to be: 1
+14: Note: Google Test filter = BasicTestBTreeBulkLoad.TestNoInternalSplitInt8
+14: [==========] Running 1 test from 1 test suite.
+14: [----------] Global test environment set-up.
+14: [----------] 1 test from BasicTestBTreeBulkLoad
+14: [ RUN      ] BasicTestBTreeBulkLoad.TestNoInternalSplitInt8
+14: [INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 114184 us (limit 60000 us)
+14: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+14: Expected: (t) <= (timelimit_us), actual: 114184 vs 60000
+14: time limit exceeded
+14: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+14: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+14: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:291: Failure
+14: Expected: (n_lf_violation) <= (max_allowed_lf_violation), actual: 77 vs 5
+14: [  FAILED  ] BasicTestBTreeBulkLoad.TestNoInternalSplitInt8 (202 ms)
+14: [----------] 1 test from BasicTestBTreeBulkLoad (202 ms total)
+14: 
+14: [----------] Global test environment tear-down
+14: [==========] 1 test from 1 test suite ran. (202 ms total)
+14: [  PASSED  ] 0 tests.
+14: [  FAILED  ] 1 test, listed below:
+14: [  FAILED  ] BasicTestBTreeBulkLoad.TestNoInternalSplitInt8
+14: 
+14:  1 FAILED TEST
+1/1 Test #14: BasicTestBTreeBulkLoad.TestNoInternalSplitInt8 ...***Failed    0.21 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.21 sec
+
+The following tests FAILED:
+	 14 - BasicTestBTreeBulkLoad.TestNoInternalSplitInt8 (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[18] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 15
+    Start 15: BasicTestBTreeBulkLoad.TestInternalSplitVarchar
+
+15: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestInternalSplitVarchar"
+15: Test timeout computed to be: 1
+15: Note: Google Test filter = BasicTestBTreeBulkLoad.TestInternalSplitVarchar
+15: [==========] Running 1 test from 1 test suite.
+15: [----------] Global test environment set-up.
+15: [----------] 1 test from BasicTestBTreeBulkLoad
+15: [ RUN      ] BasicTestBTreeBulkLoad.TestInternalSplitVarchar
+15: [INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 16739 us (limit 4000 us)
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+15: Expected: (t) <= (timelimit_us), actual: 16739 vs 4000
+15: time limit exceeded
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:402: Failure
+15: Expected: (cmpres) < (0), actual: 1 vs 0
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:438: Failure
+15: Expected: (cmpres) < (0), actual: 1 vs 0
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:418: Failure
+15: Expected: (cmpres) < (0), actual: 0 vs 0
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+15: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+15: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:291: Failure
+15: Expected: (n_lf_violation) <= (max_allowed_lf_violation), actual: 15 vs 7
+15: [  FAILED  ] BasicTestBTreeBulkLoad.TestInternalSplitVarchar (93 ms)
+15: [----------] 1 test from BasicTestBTreeBulkLoad (93 ms total)
+15: 
+15: [----------] Global test environment tear-down
+15: [==========] 1 test from 1 test suite ran. (93 ms total)
+15: [  PASSED  ] 0 tests.
+15: [  FAILED  ] 1 test, listed below:
+15: [  FAILED  ] BasicTestBTreeBulkLoad.TestInternalSplitVarchar
+15: 
+15:  1 FAILED TEST
+1/1 Test #15: BasicTestBTreeBulkLoad.TestInternalSplitVarchar ...***Failed    0.10 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.12 sec
+
+The following tests FAILED:
+	 15 - BasicTestBTreeBulkLoad.TestInternalSplitVarchar (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[19] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 16
+    Start 16: BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar
+
+16: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar"
+16: Test timeout computed to be: 1
+16: Note: Google Test filter = BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar
+16: [==========] Running 1 test from 1 test suite.
+16: [----------] Global test environment set-up.
+16: [----------] 1 test from BasicTestBTreeBulkLoad
+16: [ RUN      ] BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar
+16: [INFO] index/btree/BasicTestBTreeBulkLoad.cpp:855: bulk load time = 6936 us (limit 2000 us)
+16: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:857: Failure
+16: Expected: (t) <= (timelimit_us), actual: 6936 vs 2000
+16: time limit exceeded
+16: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:290: Failure
+16: Expected: (avg_lf) <= (max_lf), actual: 1.00024 vs 0.9
+16: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:291: Failure
+16: Expected: (n_lf_violation) <= (max_allowed_lf_violation), actual: 9 vs 5
+16: [  FAILED  ] BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar (76 ms)
+16: [----------] 1 test from BasicTestBTreeBulkLoad (76 ms total)
+16: 
+16: [----------] Global test environment tear-down
+16: [==========] 1 test from 1 test suite ran. (76 ms total)
+16: [  PASSED  ] 0 tests.
+16: [  FAILED  ] 1 test, listed below:
+16: [  FAILED  ] BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar
+16: 
+16:  1 FAILED TEST
+1/1 Test #16: BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar ...***Failed    0.08 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.09 sec
+
+The following tests FAILED:
+	 16 - BasicTestBTreeBulkLoad.TestNoInternalSplitVarchar (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[20] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 23
+    Start 23: BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8
+
+23: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8"
+23: Test timeout computed to be: 1
+23: Note: Google Test filter = BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8
+23: [==========] Running 1 test from 1 test suite.
+23: [----------] Global test environment set-up.
+23: [----------] 1 test from BasicTestBTreeBulkLoad
+23: [ RUN      ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8
+23: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1218: Failure
+23: Value of: R([&](){BulkLoad(m_idx_1_uniq.get(), in);})
+23: Expected: has regular error
+23:   Actual: Ok (of type taco::TDBError)
+23: [  FAILED  ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8 (813 ms)
+23: [----------] 1 test from BasicTestBTreeBulkLoad (813 ms total)
+23: 
+23: [----------] Global test environment tear-down
+23: [==========] 1 test from 1 test suite ran. (813 ms total)
+23: [  PASSED  ] 0 tests.
+23: [  FAILED  ] 1 test, listed below:
+23: [  FAILED  ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8
+23: 
+23:  1 FAILED TEST
+1/1 Test #23: BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8 ...***Failed    0.82 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.82 sec
+
+The following tests FAILED:
+	 23 - BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateInt8 (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[21] is 0
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 24
+    Start 24: BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar
+
+24: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeBulkLoad "--gtest_filter=BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar"
+24: Test timeout computed to be: 1
+24: Note: Google Test filter = BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar
+24: [==========] Running 1 test from 1 test suite.
+24: [----------] Global test environment set-up.
+24: [----------] 1 test from BasicTestBTreeBulkLoad
+24: [ RUN      ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar
+24: /home/test/tmp/tests/index/btree/BasicTestBTreeBulkLoad.cpp:1231: Failure
+24: Value of: R([&](){BulkLoad(m_idx_2_uniq.get(), in);})
+24: Expected: has regular error
+24:   Actual: Ok (of type taco::TDBError)
+24: [  FAILED  ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar (629 ms)
+24: [----------] 1 test from BasicTestBTreeBulkLoad (629 ms total)
+24: 
+24: [----------] Global test environment tear-down
+24: [==========] 1 test from 1 test suite ran. (629 ms total)
+24: [  PASSED  ] 0 tests.
+24: [  FAILED  ] 1 test, listed below:
+24: [  FAILED  ] BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar
+24: 
+24:  1 FAILED TEST
+1/1 Test #24: BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar ...***Failed    0.64 sec
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.64 sec
+
+The following tests FAILED:
+	 24 - BasicTestBTreeBulkLoad.TestLoadUniqueWithDuplicateVarchar (Failed)
+Errors while running CTest
+Output from these tests are in: /home/test/tmp/build/Testing/Temporary/LastTest.log
+Use "--rerun-failed --output-on-failure" to re-run the failed cases verbosely.
+Score for test BTreeBulkLoad[22] is 0
+score for BTreeBulkLoad = 0
+Running tests for test suite BTreeSearch
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 4
+    Start 4: BasicTestBTreeSearch1.TestBTreeFullScanFixedlen
+
+4: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeSearch "--gtest_filter=BasicTestBTreeSearch1.TestBTreeFullScanFixedlen"
+4: Test timeout computed to be: 1
+4: Note: Google Test filter = BasicTestBTreeSearch1.TestBTreeFullScanFixedlen
+4: [==========] Running 1 test from 1 test suite.
+4: [----------] Global test environment set-up.
+4: [----------] 1 test from BasicTestBTreeSearch1
+4: [ RUN      ] BasicTestBTreeSearch1.TestBTreeFullScanFixedlen
+4: [INFO] index/btree/BasicTestBTreeSearch.cpp:27: Using the default db path /home/test/tmp/data/preloaded_btree/btree_full_scan_fixedlen
+4: [INFO] base/TDBDBTest.cpp:33: loading existing db from /home/test/tmp/data/preloaded_btree/btree_full_scan_fixedlen
+4: [       OK ] BasicTestBTreeSearch1.TestBTreeFullScanFixedlen (50 ms)
+4: [----------] 1 test from BasicTestBTreeSearch1 (50 ms total)
+4: 
+4: [----------] Global test environment tear-down
+4: [==========] 1 test from 1 test suite ran. (50 ms total)
+4: [  PASSED  ] 1 test.
+1/1 Test #4: BasicTestBTreeSearch1.TestBTreeFullScanFixedlen ...   Passed    0.06 sec
+
+The following tests passed:
+	BasicTestBTreeSearch1.TestBTreeFullScanFixedlen
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.06 sec
+Score for test BTreeSearch[0] is 0.5
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 5
+    Start 5: BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen
+
+5: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeSearch "--gtest_filter=BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen"
+5: Test timeout computed to be: 1
+5: Note: Google Test filter = BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen
+5: [==========] Running 1 test from 1 test suite.
+5: [----------] Global test environment set-up.
+5: [----------] 1 test from BasicTestBTreeSearch2
+5: [ RUN      ] BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen
+5: [INFO] index/btree/BasicTestBTreeSearch.cpp:90: Using the default db path /home/test/tmp/data/preloaded_btree/btree_range_scan_fixedlen
+5: [INFO] base/TDBDBTest.cpp:33: loading existing db from /home/test/tmp/data/preloaded_btree/btree_range_scan_fixedlen
+5: [       OK ] BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen (25 ms)
+5: [----------] 1 test from BasicTestBTreeSearch2 (26 ms total)
+5: 
+5: [----------] Global test environment tear-down
+5: [==========] 1 test from 1 test suite ran. (26 ms total)
+5: [  PASSED  ] 1 test.
+1/1 Test #5: BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen ...   Passed    0.03 sec
+
+The following tests passed:
+	BasicTestBTreeSearch2.TestBTreeRangeScanFixedlen
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+Score for test BTreeSearch[1] is 0.5
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 6
+    Start 6: BasicTestBTreeSearch3.TestBTreeFullScanVarlen
+
+6: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeSearch "--gtest_filter=BasicTestBTreeSearch3.TestBTreeFullScanVarlen"
+6: Test timeout computed to be: 1
+6: Note: Google Test filter = BasicTestBTreeSearch3.TestBTreeFullScanVarlen
+6: [==========] Running 1 test from 1 test suite.
+6: [----------] Global test environment set-up.
+6: [----------] 1 test from BasicTestBTreeSearch3
+6: [ RUN      ] BasicTestBTreeSearch3.TestBTreeFullScanVarlen
+6: [INFO] index/btree/BasicTestBTreeSearch.cpp:164: Using the default db path /home/test/tmp/data/preloaded_btree/btree_full_scan_varlen
+6: [INFO] base/TDBDBTest.cpp:33: loading existing db from /home/test/tmp/data/preloaded_btree/btree_full_scan_varlen
+6: [       OK ] BasicTestBTreeSearch3.TestBTreeFullScanVarlen (104 ms)
+6: [----------] 1 test from BasicTestBTreeSearch3 (104 ms total)
+6: 
+6: [----------] Global test environment tear-down
+6: [==========] 1 test from 1 test suite ran. (104 ms total)
+6: [  PASSED  ] 1 test.
+1/1 Test #6: BasicTestBTreeSearch3.TestBTreeFullScanVarlen ...   Passed    0.11 sec
+
+The following tests passed:
+	BasicTestBTreeSearch3.TestBTreeFullScanVarlen
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.12 sec
+Score for test BTreeSearch[2] is 0.5
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 7
+    Start 7: BasicTestBTreeSearch4.TestBTreeRangeScanVarlen
+
+7: Test command: /home/test/tmp/build/tests/index/btree/BasicTestBTreeSearch "--gtest_filter=BasicTestBTreeSearch4.TestBTreeRangeScanVarlen"
+7: Test timeout computed to be: 1
+7: Note: Google Test filter = BasicTestBTreeSearch4.TestBTreeRangeScanVarlen
+7: [==========] Running 1 test from 1 test suite.
+7: [----------] Global test environment set-up.
+7: [----------] 1 test from BasicTestBTreeSearch4
+7: [ RUN      ] BasicTestBTreeSearch4.TestBTreeRangeScanVarlen
+7: [INFO] index/btree/BasicTestBTreeSearch.cpp:250: Using the default db path /home/test/tmp/data/preloaded_btree/btree_range_scan_varlen
+7: [INFO] base/TDBDBTest.cpp:33: loading existing db from /home/test/tmp/data/preloaded_btree/btree_range_scan_varlen
+7: [       OK ] BasicTestBTreeSearch4.TestBTreeRangeScanVarlen (59 ms)
+7: [----------] 1 test from BasicTestBTreeSearch4 (60 ms total)
+7: 
+7: [----------] Global test environment tear-down
+7: [==========] 1 test from 1 test suite ran. (60 ms total)
+7: [  PASSED  ] 1 test.
+1/1 Test #7: BasicTestBTreeSearch4.TestBTreeRangeScanVarlen ...   Passed    0.07 sec
+
+The following tests passed:
+	BasicTestBTreeSearch4.TestBTreeRangeScanVarlen
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.07 sec
+Score for test BTreeSearch[3] is 0.5
+score for BTreeSearch = 2
+Running tests for test suite IndexScan
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: BasicTestIndexScan.TestIndexScanEmpty
+
+1: Test command: /home/test/tmp/build/tests/execution/BasicTestIndexScan "--gtest_filter=BasicTestIndexScan.TestIndexScanEmpty"
+1: Test timeout computed to be: 1
+1: Note: Google Test filter = BasicTestIndexScan.TestIndexScanEmpty
+1: [==========] Running 1 test from 1 test suite.
+1: [----------] Global test environment set-up.
+1: [----------] 1 test from BasicTestIndexScan
+1: [ RUN      ] BasicTestIndexScan.TestIndexScanEmpty
+1: [       OK ] BasicTestIndexScan.TestIndexScanEmpty (28 ms)
+1: [----------] 1 test from BasicTestIndexScan (28 ms total)
+1: 
+1: [----------] Global test environment tear-down
+1: [==========] 1 test from 1 test suite ran. (28 ms total)
+1: [  PASSED  ] 1 test.
+1/1 Test #1: BasicTestIndexScan.TestIndexScanEmpty ...   Passed    0.03 sec
+
+The following tests passed:
+	BasicTestIndexScan.TestIndexScanEmpty
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+Score for test IndexScan[0] is 0.6
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 2
+    Start 2: BasicTestIndexScan.TestIndexScanAll
+
+2: Test command: /home/test/tmp/build/tests/execution/BasicTestIndexScan "--gtest_filter=BasicTestIndexScan.TestIndexScanAll"
+2: Test timeout computed to be: 1
+2: Note: Google Test filter = BasicTestIndexScan.TestIndexScanAll
+2: [==========] Running 1 test from 1 test suite.
+2: [----------] Global test environment set-up.
+2: [----------] 1 test from BasicTestIndexScan
+2: [ RUN      ] BasicTestIndexScan.TestIndexScanAll
+2: [       OK ] BasicTestIndexScan.TestIndexScanAll (28 ms)
+2: [----------] 1 test from BasicTestIndexScan (28 ms total)
+2: 
+2: [----------] Global test environment tear-down
+2: [==========] 1 test from 1 test suite ran. (28 ms total)
+2: [  PASSED  ] 1 test.
+1/1 Test #2: BasicTestIndexScan.TestIndexScanAll ...   Passed    0.04 sec
+
+The following tests passed:
+	BasicTestIndexScan.TestIndexScanAll
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+Score for test IndexScan[1] is 0.6
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/test/tmp/build/DartConfiguration.tcl
+Test project /home/test/tmp/build
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 3
+    Start 3: BasicTestIndexScan.TestIndexScanSome
+
+3: Test command: /home/test/tmp/build/tests/execution/BasicTestIndexScan "--gtest_filter=BasicTestIndexScan.TestIndexScanSome"
+3: Test timeout computed to be: 1
+3: Note: Google Test filter = BasicTestIndexScan.TestIndexScanSome
+3: [==========] Running 1 test from 1 test suite.
+3: [----------] Global test environment set-up.
+3: [----------] 1 test from BasicTestIndexScan
+3: [ RUN      ] BasicTestIndexScan.TestIndexScanSome
+3: [       OK ] BasicTestIndexScan.TestIndexScanSome (28 ms)
+3: [----------] 1 test from BasicTestIndexScan (29 ms total)
+3: 
+3: [----------] Global test environment tear-down
+3: [==========] 1 test from 1 test suite ran. (29 ms total)
+3: [  PASSED  ] 1 test.
+1/1 Test #3: BasicTestIndexScan.TestIndexScanSome ...   Passed    0.04 sec
+
+The following tests passed:
+	BasicTestIndexScan.TestIndexScanSome
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+Score for test IndexScan[2] is 0.8
+score for IndexScan = 2
+Running tests for test suite SystemTestTPCHQ1Small
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_60
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_60 starts at Thu, 13 Nov 2025 00:16:55 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.xvV2a5
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.xvV2a5 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_60, where GetParam() = ("R", "F", 60) (130 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (130 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (130 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_60, where GetParam() = ("R", "F", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.13 s
+Score for test SystemTestTPCHQ1Small[0] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_60
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_60 starts at Thu, 13 Nov 2025 00:16:56 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.3NrhzC
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.3NrhzC will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_60, where GetParam() = ("A", "F", 60) (104 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (104 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (104 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_60, where GetParam() = ("A", "F", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.11 s
+Score for test SystemTestTPCHQ1Small[1] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_60
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_60 starts at Thu, 13 Nov 2025 00:16:56 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.J4Iwit
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.J4Iwit will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_60, where GetParam() = ("N", "F", 60) (109 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (109 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (110 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_60, where GetParam() = ("N", "F", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.11 s
+Score for test SystemTestTPCHQ1Small[2] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_O_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_O_60
+
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_O_60 starts at Thu, 13 Nov 2025 00:16:56 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.JdgFXu
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.JdgFXu will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_O_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_O_60, where GetParam() = ("R", "O", 60) (71 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (71 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (72 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_O_60, where GetParam() = ("R", "O", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test SystemTestTPCHQ1Small[3] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_O_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_O_60
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_O_60 starts at Thu, 13 Nov 2025 00:16:56 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.jWf5yV
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.jWf5yV will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_O_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_O_60, where GetParam() = ("A", "O", 60) (73 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (73 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (73 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_O_60, where GetParam() = ("A", "O", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test SystemTestTPCHQ1Small[4] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_60
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_60
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_60 starts at Thu, 13 Nov 2025 00:16:57 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.9djMcJ
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.9djMcJ will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_60.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_60, where GetParam() = ("N", "O", 60) (81 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (81 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (81 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_60, where GetParam() = ("N", "O", 60)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.09 s
+Score for test SystemTestTPCHQ1Small[5] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_70
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_70
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_70 starts at Thu, 13 Nov 2025 00:16:57 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.eayLII
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.eayLII will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_70.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_70, where GetParam() = ("R", "F", 70) (81 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (81 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (81 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_70, where GetParam() = ("R", "F", 70)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[6] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_70
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_70
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_70 starts at Thu, 13 Nov 2025 00:16:57 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.OGWcd1
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.OGWcd1 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_70.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_70, where GetParam() = ("A", "F", 70) (73 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (73 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (74 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_70, where GetParam() = ("A", "F", 70)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test SystemTestTPCHQ1Small[7] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_70
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_70
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_70 starts at Thu, 13 Nov 2025 00:16:58 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.mf6WGK
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.mf6WGK will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_70.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_70, where GetParam() = ("N", "F", 70) (81 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (81 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (81 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_70, where GetParam() = ("N", "F", 70)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.09 s
+Score for test SystemTestTPCHQ1Small[8] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_70
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_70
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_70 starts at Thu, 13 Nov 2025 00:16:58 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.iX3vCR
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.iX3vCR will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_70.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_70, where GetParam() = ("N", "O", 70) (79 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (79 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (79 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_70, where GetParam() = ("N", "O", 70)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[9] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_80
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_80
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_80 starts at Thu, 13 Nov 2025 00:16:58 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.jZuZlQ
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.jZuZlQ will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_80.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_80, where GetParam() = ("R", "F", 80) (78 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (78 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (78 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_80, where GetParam() = ("R", "F", 80)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[10] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_80
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_80
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_80 starts at Thu, 13 Nov 2025 00:16:58 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.Zwk7jX
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.Zwk7jX will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_80.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_80, where GetParam() = ("A", "F", 80) (77 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_80, where GetParam() = ("A", "F", 80)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[11] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_80
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_80
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_80 starts at Thu, 13 Nov 2025 00:16:59 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.qKmRCK
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.qKmRCK will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_80.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_80, where GetParam() = ("N", "F", 80) (75 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (75 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (76 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_80, where GetParam() = ("N", "F", 80)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[12] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_80
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_80
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_80 starts at Thu, 13 Nov 2025 00:16:59 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.Vf7yq7
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.Vf7yq7 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_80.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_80, where GetParam() = ("N", "O", 80) (74 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (74 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (75 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_80, where GetParam() = ("N", "O", 80)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[13] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_90
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_90
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_90 starts at Thu, 13 Nov 2025 00:16:59 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.AzXXJE
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.AzXXJE will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_90.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_90, where GetParam() = ("R", "F", 90) (83 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (83 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (83 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_90, where GetParam() = ("R", "F", 90)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[14] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_90
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_90
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_90 starts at Thu, 13 Nov 2025 00:16:59 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.DoPlYv
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.DoPlYv will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_90.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_90, where GetParam() = ("A", "F", 90) (79 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (79 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (79 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_90, where GetParam() = ("A", "F", 90)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[15] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_90
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_90
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_90 starts at Thu, 13 Nov 2025 00:17:00 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.MQVtMW
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.MQVtMW will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_90.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_90, where GetParam() = ("N", "F", 90) (69 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (69 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (69 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_90, where GetParam() = ("N", "F", 90)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test SystemTestTPCHQ1Small[16] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_90
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_90
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_90 starts at Thu, 13 Nov 2025 00:17:00 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.VzwP7f
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.VzwP7f will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_90.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_90, where GetParam() = ("N", "O", 90) (79 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (79 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (79 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_90, where GetParam() = ("N", "O", 90)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[17] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_100
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_100
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_100 starts at Thu, 13 Nov 2025 00:17:00 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.URdKUE
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.URdKUE will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_100.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_100, where GetParam() = ("R", "F", 100) (77 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_100, where GetParam() = ("R", "F", 100)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[18] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_100
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_100
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_100 starts at Thu, 13 Nov 2025 00:17:01 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.ZrMMEj
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.ZrMMEj will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_100.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_100, where GetParam() = ("A", "F", 100) (75 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (75 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (75 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_100, where GetParam() = ("A", "F", 100)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[19] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_100
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_100
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_100 starts at Thu, 13 Nov 2025 00:17:01 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.DkGeu3
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.DkGeu3 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_100.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_100, where GetParam() = ("N", "F", 100) (76 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (76 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (76 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_100, where GetParam() = ("N", "F", 100)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[20] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_100
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_100
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_100 starts at Thu, 13 Nov 2025 00:17:01 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.3Oaorc
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.3Oaorc will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_100.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_100, where GetParam() = ("N", "O", 100) (77 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_100, where GetParam() = ("N", "O", 100)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[21] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_110
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_110
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_110 starts at Thu, 13 Nov 2025 00:17:01 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.j9p9wI
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.j9p9wI will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_110.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_110, where GetParam() = ("R", "F", 110) (78 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (78 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (78 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_110, where GetParam() = ("R", "F", 110)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[22] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_110
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_110
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_110 starts at Thu, 13 Nov 2025 00:17:02 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.6pFFDf
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.6pFFDf will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_110.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_110, where GetParam() = ("A", "F", 110) (74 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (74 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (74 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_110, where GetParam() = ("A", "F", 110)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[23] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_110
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_110
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_110 starts at Thu, 13 Nov 2025 00:17:02 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.XkaoB8
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.XkaoB8 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_110.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_110, where GetParam() = ("N", "F", 110) (75 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (75 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (75 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_110, where GetParam() = ("N", "F", 110)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[24] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_110
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_110
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_110 starts at Thu, 13 Nov 2025 00:17:02 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.92m96X
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.92m96X will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_110.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_110, where GetParam() = ("N", "O", 110) (77 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (77 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (77 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_110, where GetParam() = ("N", "O", 110)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[25] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/R_F_120
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/R_F_120
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_R_F_120 starts at Thu, 13 Nov 2025 00:17:03 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.mTjkv2
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.mTjkv2 will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_R_F_120.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_120, where GetParam() = ("R", "F", 120) (78 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (78 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (79 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/R_F_120, where GetParam() = ("R", "F", 120)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[26] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/A_F_120
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/A_F_120
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_A_F_120 starts at Thu, 13 Nov 2025 00:17:03 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.KozCxA
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.KozCxA will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_A_F_120.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_120, where GetParam() = ("A", "F", 120) (68 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (68 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (68 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/A_F_120, where GetParam() = ("A", "F", 120)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.07 s
+Score for test SystemTestTPCHQ1Small[27] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_F_120
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_F_120
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_F_120 starts at Thu, 13 Nov 2025 00:17:03 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.1YCVth
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.1YCVth will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_F_120.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_120, where GetParam() = ("N", "F", 120) (71 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (71 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (71 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_F_120, where GetParam() = ("N", "F", 120)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.08 s
+Score for test SystemTestTPCHQ1Small[28] is 0
+Configured timeout = 1s
+Configured memlimit = 14000
+Note: Google Test filter = All/SystemTestTPCHQ1.Run/N_O_120
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from All/SystemTestTPCHQ1
+[ RUN      ] All/SystemTestTPCHQ1.Run/N_O_120
+[INFO] base/TDBDBTest.cpp:33: loading existing db from ../data/tpch_s01
+[INFO] execution/TPCHTest.cpp:829: Test TPCHQ1_N_O_120 starts at Thu, 13 Nov 2025 00:17:03 -0500
+[INFO] execution/TPCHTest.cpp:839: Writing query results to /home/test/tmp/build/tmp/tmpf.dScqie
+[WARNING] execution/TPCHTest.cpp:841: The temporary file /home/test/tmp/build/tmp/tmpf.dScqie will be deleted upon exit, unless --keep_tmps=true is passed as a command line argument.
+[INFO] execution/TPCHTest.cpp:889: comparing results to answer ../data/tpch_s01_ans/q1/TPCHQ1_N_O_120.csv
+/home/test/tmp/tests/base/TDBNonDBTest.h:24: Failure
+Failed
+uncaught test exception: [FATAL] storage/FSFile.cpp:123: Read request not aligned for direct I/O
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_120, where GetParam() = ("N", "O", 120) (87 ms)
+[----------] 1 test from All/SystemTestTPCHQ1 (87 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (87 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] All/SystemTestTPCHQ1.Run/N_O_120, where GetParam() = ("N", "O", 120)
+
+ 1 FAILED TEST
+Command exited with non-zero status 1
+wall_time: 0.09 s
+Score for test SystemTestTPCHQ1Small[29] is 0
+score for SystemTestTPCHQ1Small = 0
+Uploading test results...
+View complete logs at https://tinyurl.com/3amhybuy/5_38d2c585ef72509f/lab4_2025-11-13T00-15-12.276910461.log
+
+Exit Status = 0

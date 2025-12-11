@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  tacodb-dev:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    image: tacodb-dev:latest
+    container_name: tacodb-dev-container
+    
+    # Mount the current directory to access your code
+    volumes:
+      - .:/workspace/tacodb
+      # Optional: persist bash history
+      - tacodb-dev-bash-history:/home/developer/.bash_history
+      # Optional: persist build cache
+      - tacodb-dev-build:/workspace/tacodb/build
+    
+    # Keep container running
+    tty: true
+    stdin_open: true
+    
+    # Set working directory inside container
+    working_dir: /workspace/tacodb
+    
+    # Environment variables
+    environment:
+      - TERM=xterm-256color
+      - COLORTERM=truecolor
+    
+    # Optional: if you need to map ports for web interfaces
+    ports:
+      - "8080:8080"
+
+# Named volumes for persistence
+volumes:
+  tacodb-dev-bash-history:
+  tacodb-dev-build:
